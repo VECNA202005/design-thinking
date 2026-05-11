@@ -22,7 +22,7 @@ export const analyzeFoodDescription = async (description) => {
       {
         "category": "One of [Main Course, Side Dish, Bakery, Snacks, Beverages, Dessert, Other]",
         "type": "One of [Veg, Non-Veg, Vegan]",
-        "shelfLifeHours": number,
+        "shelfLifeHours": number (Minimum 6 for cooked food, Maximum 48),
         "reasoning": "A helpful safety tip for the receiver (max 15 words)"
       }
 
@@ -74,4 +74,86 @@ export const calculateEnvironmentalImpact = (foodType, quantity, dietaryType) =>
     points: Math.round(qtyVal * 10),
     level: co2Saved > 50 ? 'Elite' : co2Saved > 20 ? 'Champion' : 'Helper'
   };
+};
+
+export const verifyFoodImage = async (base64Image) => {
+  const apiKey = getApiKey();
+  if (!apiKey) return null;
+
+  try {
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    
+    const prompt = `
+      EXTREMELY STRICT ANALYSIS:
+      Analyze this image for a food redistribution app.
+      
+      CRITICAL RULES:
+      1. If the image is a document, text, screenshot, person, animal, or random object (NOT FOOD), "isFood" MUST be false.
+      2. If you are unsure if it is edible food, "isFood" MUST be false.
+      3. "isFood" is ONLY true if you see a clear plate, container, or batch of edible food.
+      
+      Return JSON:
+      {
+        "isFood": boolean,
+        "isFresh": boolean,
+        "qualityScore": number (1-10),
+        "estimatedServings": number,
+        "aiFeedback": "Short professional feedback (max 10 words)"
+      }
+    `;
+
+    const [header, data] = base64Image.split(',');
+    const mimeMatch = header.match(/:(.*?);/);
+    const mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
+
+    const result = await model.generateContent([
+      prompt,
+      { inlineData: { data: data, mimeType: mimeType } }
+    ]);
+    const response = await result.response;
+    const text = response.text();
+    // Robust JSON extraction
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    return jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+  } catch (error) {
+    console.error("Vision AI Error:", error);
+    return null;
+  }
+};
+
+export const parseVoiceDonation = async (transcript) => {
+  const apiKey = getApiKey();
+  if (!apiKey) return null;
+
+  try {
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ 
+      model: "gemini-flash-latest",
+      generationConfig: { responseMimeType: "application/json" }
+    });
+    
+    const prompt = `
+      Extract food donation details from this voice transcript: "${transcript}"
+      The transcript may be in English, Tamil, or a mix (Tanglish). 
+      Translate any Tamil parts to English and extract the details.
+      
+      Return JSON:
+      {
+        "foodType": "Simple title of the food in English",
+        "quantity": "Short quantity string (e.g. 5kg, 3 trays)",
+        "cookedTime": "Number of hours ago it was cooked (e.g. 2)",
+        "confidence": number (0-1)
+      }
+    `;
+
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    const text = response.text();
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    return jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+  } catch (error) {
+    console.error("Voice AI Error:", error);
+    return null;
+  }
 };

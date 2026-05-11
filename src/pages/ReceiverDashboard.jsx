@@ -4,6 +4,7 @@ import Message from '../components/Message';
 import { calculateDistance } from '../utils/geo';
 import { calculatePriority, calculateEnvironmentalImpact } from '../utils/aiService';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import LiveTimer from '../components/LiveTimer';
 import L from 'leaflet';
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -156,6 +157,11 @@ export default function ReceiverDashboard() {
                     </div>
 
                     <p style={{ fontWeight: 700, margin: '0 0 1rem' }}>{req.food_type} ({req.quantity})</p>
+                    
+                    <div style={{ marginBottom: '1.5rem' }}>
+                      <LiveTimer createdAt={req.created_at} shelfLifeHours={req.shelf_life_hours} isDelivered={false} />
+                    </div>
+
                     <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => handleAccept(req.id)}>Accept Request</button>
                   </div>
                 </div>
@@ -221,6 +227,10 @@ export default function ReceiverDashboard() {
                        +{calculateEnvironmentalImpact(item.food_type, item.quantity, item.dietary_type).co2}kg CO2
                     </p>
                   </div>
+                </div>
+                
+                <div style={{ marginBottom: '1rem' }}>
+                  <LiveTimer createdAt={item.created_at} shelfLifeHours={item.shelf_life_hours} isDelivered={true} />
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>

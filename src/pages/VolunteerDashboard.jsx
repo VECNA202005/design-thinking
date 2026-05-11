@@ -4,6 +4,7 @@ import Message from '../components/Message';
 import { calculateDistance } from '../utils/geo';
 import { getRouteEfficiency } from '../utils/aiService';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import LiveTimer from '../components/LiveTimer';
 import L from 'leaflet';
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -111,6 +112,10 @@ export default function VolunteerDashboard() {
           <div style={{ background: 'var(--bg-color)', padding: '0.75rem', borderRadius: '0.75rem', marginBottom: '1rem', border: '1px solid var(--border)', fontSize: '0.8rem' }}>
             <p style={{ margin: '0 0 0.25rem' }}><b>From:</b> {task.donor?.organization_details}</p>
             <p style={{ margin: 0 }}><b>To:</b> {task.receiver?.organization_details}</p>
+          </div>
+
+          <div style={{ marginBottom: '1.25rem' }}>
+            <LiveTimer createdAt={task.created_at} shelfLifeHours={task.shelf_life_hours} isDelivered={type === 'history' || task.status === 'delivered'} />
           </div>
 
           {type === 'available' && (

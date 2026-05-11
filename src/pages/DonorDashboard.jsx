@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { calculateDistance } from '../utils/geo';
 import { calculateEnvironmentalImpact } from '../utils/aiService';
+import LiveTimer from '../components/LiveTimer';
 
 export default function DonorDashboard() {
   const [posts, setPosts] = useState([]);
@@ -69,7 +70,9 @@ export default function DonorDashboard() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '1rem' }}>
                   <div>
                     <p style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>{post.quantity}</p>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{post.food_type}</span>
+                    <div style={{ marginBottom: '0.5rem' }}>
+                      <LiveTimer createdAt={post.created_at} shelfLifeHours={post.shelf_life_hours} isDelivered={post.status === 'delivered'} />
+                    </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <span style={{ fontSize: '0.65rem', fontWeight: 800, color: '#10b981', textTransform: 'uppercase', display: 'block' }}>🌱 AI Impact Score</span>
